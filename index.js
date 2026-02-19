@@ -1,74 +1,71 @@
-function getHumanChoice() {
-    let humanChoice = prompt("What is your choice bro?");
-    return humanChoice.toUpperCase(); 
-}
-
 function getComputerChoice() {
     const choices = ["ROCK", "PAPER", "SCISSORS"];
     const randomIndex = Math.floor(Math.random() * choices.length);
     return choices[randomIndex];
 }
 
-function playGame() {
-    let humanScore = 0;
-    let computerScore = 0;
+let humanScore = 0;
+let computerScore = 0;
+let round = 0;
 
-    function playRound(humanChoice, computerChoice) {
-        humanChoice = humanChoice.toUpperCase();
+const resultDiv = document.querySelector("#result");
+const form = document.querySelector(".choice");
 
-        if (humanChoice === computerChoice) {
-            console.log("Stalemate");
-        }
-        else if (humanChoice === "ROCK") {
-            if (computerChoice === "SCISSORS") {
-                console.log("You win! ROCK beats SCISSORS");
-                humanScore++;
-            } else {
-                console.log("You lose! PAPER beats ROCK");
-                computerScore++;
-            }
-        } 
-        else if (humanChoice === "PAPER") {
-            if (computerChoice === "ROCK") {
-                console.log("You win! PAPER beats ROCK");
-                humanScore++;
-            } else {
-                console.log("You lose! SCISSORS beats PAPER");
-                computerScore++;
-            }
-        } 
-        else if (humanChoice === "SCISSORS") {
-            if (computerChoice === "PAPER") {
-                console.log("You win! SCISSORS beats PAPER");
-                humanScore++;
-            } else {
-                console.log("You lose! ROCK beats SCISSORS");
-                computerScore++;
-            }
-        } 
-        else {
-            console.log("Invalid choice");
-        }
+function playRound(humanChoice) {
+    if (round >= 5) return;
+
+    const computerChoice = getComputerChoice();
+    humanChoice = humanChoice.toUpperCase();
+    round++;
+
+    const p = document.createElement("p");
+
+    if (humanChoice === computerChoice) {
+        p.textContent = `Round ${round}: Stalemate`;
+    }
+    else if (
+        (humanChoice === "ROCK" && computerChoice === "SCISSORS") ||
+        (humanChoice === "PAPER" && computerChoice === "ROCK") ||
+        (humanChoice === "SCISSORS" && computerChoice === "PAPER")
+    ) {
+        humanScore++;
+        p.textContent = `Round ${round}: You win! ${humanChoice} beats ${computerChoice}`;
+    }
+    else {
+        computerScore++;
+        p.textContent = `Round ${round}: You lose! ${computerChoice} beats ${humanChoice}`;
     }
 
-    for (let i = 0; i < 5; i++) {
-        const computerChoice = getComputerChoice();
-        const humanChoice = getHumanChoice();
-        playRound(humanChoice, computerChoice);
-        console.log(`Score → Human: ${humanScore}, Computer: ${computerScore}`);
-    }
+    resultDiv.appendChild(p);
 
-    console.log("Final score:");
-    console.log(`Human: ${humanScore}, Computer: ${computerScore}`);
-    if (humanScore==computerScore){
-        console.log("stalemate");
-    }
-    else if (humanScore>computerScore){
-        console.log("Congratulation you won!");
-    }
-    else{
-        console.log("You lose!Better try next time");
+    if (round === 5) {
+        showFinalResult();
     }
 }
 
-playGame();
+function showFinalResult() {
+    const final = document.createElement("h3");
+
+    if (humanScore === computerScore) {
+        final.textContent = `Final: Draw (${humanScore} - ${computerScore})`;
+    } else if (humanScore > computerScore) {
+        final.textContent = `Final: You won! (${humanScore} - ${computerScore})`;
+    } else {
+        final.textContent = `Final: You lost! (${humanScore} - ${computerScore})`;
+    }
+
+    resultDiv.appendChild(final);
+
+    // reset game
+    round = 0;
+    humanScore = 0;
+    computerScore = 0;
+}
+
+form.addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") {
+        playRound(e.target.textContent);
+    } else {
+        alert("Invalid choice");
+    }
+});
